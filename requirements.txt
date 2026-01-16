@@ -1,0 +1,9 @@
+# Staff Allocation & Resource Management Tool
+# Python 3.7+ required
+
+# No external dependencies required - uses only Python standard library
+# The following are included in Python standard library:
+# - argparse (CLI parsing)
+# - json (data persistence)
+# - dataclasses (data models, Python 3.7+)
+# - datetime (timestamps)
