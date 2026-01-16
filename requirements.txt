@@ -1,9 +1,11 @@
 # Staff Allocation & Resource Management Tool
 # Python 3.7+ required
 
-# No external dependencies required - uses only Python standard library
-# The following are included in Python standard library:
+# CLI Tool Dependencies (Python standard library only)
 # - argparse (CLI parsing)
 # - json (data persistence)
 # - dataclasses (data models, Python 3.7+)
 # - datetime (timestamps)
+
+# Web UI Dependencies
+Flask>=2.3.0

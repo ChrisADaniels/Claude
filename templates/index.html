@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Allocation & Resource Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .tab:hover {
+            background: #e8e8e8;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .card h3 {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card .value {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .form-section {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .form-section h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        input, select {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-ok {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-over {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85em;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab {
+                flex: 1 1 50%;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Staff Allocation & Resource Management</h1>
+            <p>Track and optimize your team's resource allocation</p>
+        </header>
+
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('dashboard')">Dashboard</div>
+            <div class="tab" onclick="showTab('staff')">Staff</div>
+            <div class="tab" onclick="showTab('projects')">Projects</div>
+            <div class="tab" onclick="showTab('allocations')">Allocations</div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="summary-cards" id="summaryCards"></div>
+
+            <h3 style="margin-bottom: 20px;">Staff Overview</h3>
+            <div id="staffOverview"></div>
+
+            <h3 style="margin: 30px 0 20px 0;">Project Overview</h3>
+            <div id="projectOverview"></div>
+        </div>
+
+        <!-- Staff Tab -->
+        <div id="staff" class="tab-content">
+            <div class="alert" id="staffAlert"></div>
+
+            <div class="form-section">
+                <h3>Add Staff Member</h3>
+                <form onsubmit="addStaff(event)">
+                    <div class="form-row">
+                        <input type="text" id="staffName" placeholder="Staff Name" required>
+                        <input type="number" id="staffCapacity" placeholder="Weekly Capacity (hours)" step="0.5" value="40" required>
+                        <button type="submit">Add Staff</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="staffTable"></div>
+        </div>
+
+        <!-- Projects Tab -->
+        <div id="projects" class="tab-content">
+            <div class="alert" id="projectAlert"></div>
+
+            <div class="form-section">
+                <h3>Add Project</h3>
+                <form onsubmit="addProject(event)">
+                    <div class="form-row">
+                        <input type="text" id="projectName" placeholder="Project Name" required>
+                        <button type="submit">Add Project</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="projectTable"></div>
+        </div>
+
+        <!-- Allocations Tab -->
+        <div id="allocations" class="tab-content">
+            <div class="alert" id="allocationAlert"></div>
+
+            <div class="form-section">
+                <h3>Create/Update Allocation</h3>
+                <form onsubmit="createAllocation(event)">
+                    <div class="form-row">
+                        <select id="allocationStaff" required>
+                            <option value="">Select Staff Member</option>
+                        </select>
+                        <select id="allocationProject" required>
+                            <option value="">Select Project</option>
+                        </select>
+                        <input type="number" id="allocationHours" placeholder="Hours per week" step="0.5" min="0" required>
+                        <button type="submit">Allocate</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="allocationTable"></div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        let state = {
+            staff: [],
+            projects: [],
+            allocations: [],
+            summary: {}
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            setInterval(loadData, 30000); // Refresh every 30 seconds
+        });
+
+        // Tab switching
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+
+            if (tabName === 'allocations') {
+                populateAllocationSelects();
+            }
+        }
+
+        // Load all data
+        async function loadData() {
+            try {
+                const [staffRes, projectsRes, allocationsRes, summaryRes] = await Promise.all([
+                    fetch('/api/staff'),
+                    fetch('/api/projects'),
+                    fetch('/api/allocations'),
+                    fetch('/api/summary')
+                ]);
+
+                state.staff = (await staffRes.json()).staff;
+                state.projects = (await projectsRes.json()).projects;
+                state.allocations = (await allocationsRes.json()).allocations;
+                state.summary = await summaryRes.json();
+
+                renderDashboard();
+                renderStaffTable();
+                renderProjectTable();
+                renderAllocationTable();
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+        }
+
+        // Dashboard rendering
+        function renderDashboard() {
+            const cards = `
+                <div class="card">
+                    <h3>Total Staff</h3>
+                    <div class="value">${state.summary.total_staff || 0}</div>
+                </div>
+                <div class="card">
+                    <h3>Total Projects</h3>
+                    <div class="value">${state.summary.total_projects || 0}</div>
+                </div>
+                <div class="card">
+                    <h3>Total Allocations</h3>
+                    <div class="value">${state.summary.total_allocations || 0}</div>
+                </div>
+                <div class="card">
+                    <h3>Utilization</h3>
+                    <div class="value">${state.summary.utilization?.toFixed(1) || 0}%</div>
+                </div>
+                <div class="card">
+                    <h3>Total Capacity</h3>
+                    <div class="value">${state.summary.total_capacity?.toFixed(1) || 0}h</div>
+                </div>
+                <div class="card">
+                    <h3>Over-Allocated</h3>
+                    <div class="value">${state.summary.over_allocated_count || 0}</div>
+                </div>
+            `;
+            document.getElementById('summaryCards').innerHTML = cards;
+
+            // Staff overview
+            renderStaffOverview();
+            renderProjectOverview();
+        }
+
+        function renderStaffOverview() {
+            if (state.staff.length === 0) {
+                document.getElementById('staffOverview').innerHTML = '<div class="empty-state">No staff members added yet</div>';
+                return;
+            }
+
+            const rows = state.staff.map(s => `
+                <tr>
+                    <td><strong>${s.name}</strong></td>
+                    <td>${s.capacity.toFixed(1)}h</td>
+                    <td>${s.allocated.toFixed(1)}h</td>
+                    <td>${s.available.toFixed(1)}h</td>
+                    <td>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${(s.allocated / s.capacity * 100).toFixed(1)}%"></div>
+                        </div>
+                    </td>
+                    <td><span class="status-badge status-${s.status}">${s.status.toUpperCase()}</span></td>
+                </tr>
+            `).join('');
+
+            document.getElementById('staffOverview').innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Capacity</th>
+                            <th>Allocated</th>
+                            <th>Available</th>
+                            <th>Utilization</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+
+        function renderProjectOverview() {
+            if (state.projects.length === 0) {
+                document.getElementById('projectOverview').innerHTML = '<div class="empty-state">No projects added yet</div>';
+                return;
+            }
+
+            const rows = state.projects.map(p => `
+                <tr>
+                    <td><strong>${p.name}</strong></td>
+                    <td>${p.total_hours.toFixed(1)}h</td>
+                    <td>${p.staff_count}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('projectOverview').innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Project Name</th>
+                            <th>Total Hours</th>
+                            <th>Staff Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+
+        // Staff management
+        async function addStaff(event) {
+            event.preventDefault();
+            const name = document.getElementById('staffName').value.trim();
+            const capacity = parseFloat(document.getElementById('staffCapacity').value);
+
+            try {
+                const response = await fetch('/api/staff', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, capacity })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showAlert('staffAlert', data.message, 'success');
+                    document.getElementById('staffName').value = '';
+                    document.getElementById('staffCapacity').value = '40';
+                    loadData();
+                } else {
+                    showAlert('staffAlert', data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('staffAlert', 'Error adding staff member', 'error');
+            }
+        }
+
+        async function deleteStaff(name) {
+            if (!confirm(`Are you sure you want to remove ${name}? This will also remove all their allocations.`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/staff/${encodeURIComponent(name)}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showAlert('staffAlert', data.message, 'success');
+                    loadData();
+                } else {
+                    showAlert('staffAlert', data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('staffAlert', 'Error removing staff member', 'error');
+            }
+        }
+
+        function renderStaffTable() {
+            if (state.staff.length === 0) {
+                document.getElementById('staffTable').innerHTML = '<div class="empty-state">No staff members yet. Add one above to get started!</div>';
+                return;
+            }
+
+            const rows = state.staff.map(s => `
+                <tr>
+                    <td><strong>${s.name}</strong></td>
+                    <td>${s.capacity.toFixed(1)}h</td>
+                    <td>${s.allocated.toFixed(1)}h</td>
+                    <td>${s.available.toFixed(1)}h</td>
+                    <td><span class="status-badge status-${s.status}">${s.status.toUpperCase()}</span></td>
+                    <td>
+                        <button class="btn-small btn-danger" onclick="deleteStaff('${s.name}')">Remove</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('staffTable').innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Capacity</th>
+                            <th>Allocated</th>
+                            <th>Available</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+
+        // Project management
+        async function addProject(event) {
+            event.preventDefault();
+            const name = document.getElementById('projectName').value.trim();
+
+            try {
+                const response = await fetch('/api/projects', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showAlert('projectAlert', data.message, 'success');
+                    document.getElementById('projectName').value = '';
+                    loadData();
+                } else {
+                    showAlert('projectAlert', data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('projectAlert', 'Error adding project', 'error');
+            }
+        }
+
+        async function deleteProject(name) {
+            if (!confirm(`Are you sure you want to remove ${name}? This will also remove all allocations for this project.`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/projects/${encodeURIComponent(name)}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showAlert('projectAlert', data.message, 'success');
+                    loadData();
+                } else {
+                    showAlert('projectAlert', data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('projectAlert', 'Error removing project', 'error');
+            }
+        }
+
+        function renderProjectTable() {
+            if (state.projects.length === 0) {
+                document.getElementById('projectTable').innerHTML = '<div class="empty-state">No projects yet. Add one above to get started!</div>';
+                return;
+            }
+
+            const rows = state.projects.map(p => `
+                <tr>
+                    <td><strong>${p.name}</strong></td>
+                    <td>${p.total_hours.toFixed(1)}h</td>
+                    <td>${p.staff_count}</td>
+                    <td>
+                        <button class="btn-small btn-danger" onclick="deleteProject('${p.name}')">Remove</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('projectTable').innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Project Name</th>
+                            <th>Total Hours</th>
+                            <th>Staff Count</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+
+        // Allocation management
+        function populateAllocationSelects() {
+            const staffSelect = document.getElementById('allocationStaff');
+            const projectSelect = document.getElementById('allocationProject');
+
+            staffSelect.innerHTML = '<option value="">Select Staff Member</option>' +
+                state.staff.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+
+            projectSelect.innerHTML = '<option value="">Select Project</option>' +
+                state.projects.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+        }
+
+        async function createAllocation(event) {
+            event.preventDefault();
+            const staff_name = document.getElementById('allocationStaff').value;
+            const project_name = document.getElementById('allocationProject').value;
+            const hours = parseFloat(document.getElementById('allocationHours').value);
+
+            try {
+                const response = await fetch('/api/allocations', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ staff_name, project_name, hours })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showAlert('allocationAlert', data.message, 'success');
+                    if (data.warning) {
+                        showAlert('allocationAlert', data.warning, 'warning');
+                    }
+                    document.getElementById('allocationHours').value = '';
+                    loadData();
+                } else {
+                    showAlert('allocationAlert', data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('allocationAlert', 'Error creating allocation', 'error');
+            }
+        }
+
+        async function deleteAllocation(staff_name, project_name) {
+            if (!confirm(`Remove allocation: ${staff_name} → ${project_name}?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/allocations', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ staff_name, project_name })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showAlert('allocationAlert', data.message, 'success');
+                    loadData();
+                } else {
+                    showAlert('allocationAlert', data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('allocationAlert', 'Error removing allocation', 'error');
+            }
+        }
+
+        function renderAllocationTable() {
+            if (state.allocations.length === 0) {
+                document.getElementById('allocationTable').innerHTML = '<div class="empty-state">No allocations yet. Create one above to get started!</div>';
+                return;
+            }
+
+            const rows = state.allocations.map(a => `
+                <tr>
+                    <td><strong>${a.staff_name}</strong></td>
+                    <td>${a.project_name}</td>
+                    <td>${a.hours.toFixed(1)}h</td>
+                    <td>
+                        <button class="btn-small btn-danger" onclick="deleteAllocation('${a.staff_name}', '${a.project_name}')">Remove</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('allocationTable').innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Staff Member</th>
+                            <th>Project</th>
+                            <th>Hours/Week</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+
+        // Utility functions
+        function showAlert(elementId, message, type) {
+            const alert = document.getElementById(elementId);
+            alert.className = `alert alert-${type} show`;
+            alert.textContent = message;
+
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
