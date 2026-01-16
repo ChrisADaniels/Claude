@@ -11,15 +11,62 @@ A command-line tool for tracking staff allocation and managing resources across 
 - **Multiple Views**: View allocations by person or by project
 - **Reports**: Generate summary reports showing resource utilization
 
-## Installation
+## Prerequisites
+
+Before installing, make sure you have:
+
+- **Python 3.7 or higher** installed on your computer
+  - Check your Python version: `python --version` or `python3 --version`
+  - Download Python from: https://www.python.org/downloads/
+- **pip** (Python package installer)
+  - Usually comes with Python
+  - Check if installed: `pip --version` or `pip3 --version`
+- **Git** (to clone the repository)
+  - Download from: https://git-scm.com/downloads
+
+## Installation & Setup
+
+Follow these steps to set up the tool on your computer:
+
+### Step 1: Download the Code
+
+Open a terminal (Command Prompt on Windows, Terminal on Mac/Linux) and run:
 
 ```bash
-# Clone the repository
-git clone <repository-url>
-cd Claude
+# Clone the repository to your computer
+git clone https://github.com/ChrisADaniels/Claude.git
 
-# Install dependencies (required for web UI)
+# Navigate into the project folder
+cd Claude
+```
+
+After this, you'll be inside the `Claude` directory where all the tool files are located.
+
+### Step 2: Install Dependencies (For Web UI)
+
+If you want to use the web interface, you need to install Flask:
+
+```bash
+# Install Flask and other dependencies
 pip install -r requirements.txt
+```
+
+**Note**: If you get a "pip: command not found" error, try using `pip3` instead:
+```bash
+pip3 install -r requirements.txt
+```
+
+**For CLI-only usage**: If you only want to use the command-line tool (no web interface), you can skip this step since the CLI uses only Python's standard library.
+
+### Step 3: Verify Installation
+
+Check that everything is set up correctly:
+
+```bash
+# Test the CLI tool
+python staff_tracker.py --help
+
+# You should see the help menu with available commands
 ```
 
 ## Usage Options
@@ -30,15 +77,26 @@ This tool provides two interfaces:
 
 ## Quick Start
 
+Once installed, make sure you're in the `Claude` directory before running any commands:
+
+```bash
+cd Claude  # Make sure you're in the project directory
+```
+
 ### Web Interface (Recommended)
+
+Start the web server from the `Claude` directory:
 
 ```bash
 # Start the web server
 python web_app.py
 
-# Open your browser to:
-# http://localhost:5000
+# You should see:
+# "Starting Staff Allocation Web UI..."
+# "Access the application at: http://localhost:5000"
 ```
+
+Then open your web browser and go to: **http://localhost:5000**
 
 The web interface provides:
 - Dashboard with summary statistics and visualizations
@@ -46,7 +104,11 @@ The web interface provides:
 - Real-time updates and warnings for over-allocation
 - Responsive design for mobile and desktop
 
+**To stop the server**: Press `Ctrl+C` in the terminal
+
 ### Command-Line Interface
+
+Use the CLI from the `Claude` directory:
 
 ```bash
 # Add staff members
@@ -170,6 +232,51 @@ curl http://localhost:5000/api/summary
 ## Data Storage
 
 Data is stored in `allocations.json` in the current directory. This file is automatically created and updated as you use the tool. Both the CLI and web interface share the same data file.
+
+## Troubleshooting
+
+### Common Issues
+
+**"python: command not found"**
+- Try using `python3` instead of `python`:
+  ```bash
+  python3 web_app.py
+  python3 staff_tracker.py --help
+  ```
+
+**"pip: command not found"**
+- Try using `pip3` instead of `pip`:
+  ```bash
+  pip3 install -r requirements.txt
+  ```
+
+**"No module named 'flask'"**
+- You need to install Flask first:
+  ```bash
+  pip install -r requirements.txt
+  ```
+- Make sure you're in the `Claude` directory when running this command
+
+**"Address already in use" when starting web server**
+- Port 5000 is already being used by another application
+- Either stop the other application or change the port in `web_app.py` (last line: `app.run(... port=5000)`)
+
+**Web page doesn't load**
+- Make sure the web server is running (you should see "Running on http://0.0.0.0:5000")
+- Try accessing http://127.0.0.1:5000 instead of http://localhost:5000
+- Check if your firewall is blocking the connection
+
+**"Can't find allocations.json"**
+- This file is created automatically when you first add data
+- Make sure you're running commands from the `Claude` directory
+- The file will be created in whichever directory you run the commands from
+
+### Need More Help?
+
+If you encounter other issues:
+1. Make sure you're using Python 3.7 or higher: `python --version`
+2. Make sure you're in the `Claude` directory: `pwd` (Mac/Linux) or `cd` (Windows)
+3. Try reinstalling dependencies: `pip install -r requirements.txt --force-reinstall`
 
 ## License
 
